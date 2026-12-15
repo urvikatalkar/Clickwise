@@ -1,147 +1,93 @@
-# Rosé HR — Employee Payroll Management System
+﻿# ClickWise: URL Phishing Detection and Risk Assessment
 
-Java Swing desktop app + MySQL (JDBC) for a college DBMS project. Employee CRUD, payroll processing,
-payroll history and printable / PDF payslips, with a warm cream-and-rose HR dashboard UI.
+ClickWise is a Flask web app that scores a submitted URL as **LOW / MEDIUM / HIGH** risk. It combines three classical ML models with a rule engine, and explains its verdict (model votes, estimated attack type, triggered signals, extracted features).
 
-**Why Swing, not JavaFX:** JavaFX is no longer bundled with the JDK (11+) and needs extra SDK setup in most
-labs. Swing ships with every JDK, so the project runs on a plain Java 8+ install. The code is Java 8 syntax.
+Built as a Second Year Mini Project (Project Based Learning: Mini Project Lab-I, Sem III, 2026-27), Department of Computer Engineering, K. J. Somaiya Institute of Technology, Sion, Mumbai.
 
----------------------------------------------------------------------------------------------------
+## How it works
 
-## 1. Requirements
-| Need | Notes |
-|---|---|
-| JDK 8 or newer | `javac -version` must work (a JRE alone cannot compile) |
-| MySQL 8.x (5.7 works, but CHECK constraints are then ignored) | MariaDB 10.x also works |
-| MySQL Connector/J jar | download from dev.mysql.com/downloads/connector/j (Platform Independent) and copy the `.jar` into `lib/` |
+1. The URL is normalised and **14 lexical features** (scheme and hostname structure) are extracted.
+2. Three models score it: **Random Forest**, **Linear SVM** and **Gaussian Naive Bayes**, combined with weights **2 : 2 : 1**.
+3. A **rule engine** can raise the final risk. It checks trusted domains, raw IPs, Punycode, brand impersonation, typosquatting, URL shorteners, open redirects, cheap hosting and risky path keywords.
+4. The result page shows the risk label, model votes, attack category and a recent scan history (stored in SQLite).
 
-## 2. Create and populate the database
-Choose **one**:
+## Results
 
-**A. Automatic (easiest).** Set your credentials (step 3) and start the app. If the `rose_hr` database does not
-exist, a "First-time setup" dialog offers to create the tables and load the demo data.
+Domain-grouped train/test split (no domain appears in both), duplicate URLs removed, hand-picked legitimate URLs added to training only. Test set: 4,050 URLs.
 
-**B. MySQL command line**
+| Model | Accuracy | F1 (legit class) | Phishing precision | Phishing recall |
+| --- | --- | --- | --- | --- |
+| Random Forest | 0.8820 | 0.8874 | 0.9580 | 0.8069 |
+| Naive Bayes | 0.8719 | 0.8817 | 0.9858 | 0.7629 |
+| Linear SVM | 0.8867 | 0.8936 | 0.9823 | 0.7949 |
+| **Weighted ensemble** | **0.8894** | **0.8961** | 0.9841 | 0.7988 |
+
+Real-world check: the full system (models + rules) flagged **291 / 300 (97.0%)** of URLs from the public OpenPhish feed (`test_feed.py`).
+
+These are dataset-specific results. They do not guarantee that any URL is safe or malicious.
+
+## Project structure
+
+```
+app.py                Flask app and API
+features.py           URL normalisation, feature extraction, rule engine
+train_ensemble.py     Trains the three models and saves them to models/
+test_feed.py          Checks detection rate on a list of URLs
+models/               Saved models, scaler, weights, comparison CSV
+figures/              Performance, confusion matrix, feature importance plots
+templates/, static/   Frontend
+data/                 Dataset goes here (not tracked) + earlier SVM experiment
+openphish.txt         300 OpenPhish URLs used for testing
+legit.txt             Legitimate URLs used for false-alarm testing
+```
+
+## Run it
+
 ```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/sample_data.sql
+git clone https://github.com/urvikatalkar/Clickwise.git
+cd Clickwise
+python -m venv venv
+venv\Scripts\activate        # Windows  (macOS/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+python app.py
 ```
-**C. MySQL Workbench:** File → Open SQL Script → run `database/schema.sql`, then `database/sample_data.sql`.
 
-> `schema.sql` drops and recreates the tables — re-running it resets all data.
+Open http://127.0.0.1:5000. The scan history database is created automatically on first run.
 
-## 3. JDBC configuration
-Edit **`db.properties`** (next to this README):
-```
-db.host=localhost
-db.port=3306
-db.name=rose_hr
-db.user=root
-db.password=your_password
-```
-Environment variables `ROSEHR_DB_HOST / PORT / NAME / USER / PASSWORD` override the file. Connection URL used:
-`jdbc:mysql://host:port/rose_hr?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8`.
-If the connection fails the app shows the reason (wrong password, server down, DB missing) with a Retry button.
+**Endpoints:** `/` home, `/scanner`, `/history`, `/privacy`, `POST /api/check`, `GET /api/history`.
 
-## 4. Build and run
+> The bundled `.pkl` models were saved with a specific scikit-learn version. If you see an unpickling error or version warning, retrain with the steps below.
+
+## Retrain the models
+
+Download the **PhiUSIIL Phishing URL Dataset** from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/) and place `PhiUSIIL_Phishing_URL_Dataset.csv` in `data/`. Then:
+
 ```bash
-./build.sh && ./run.sh        # Linux / macOS
-build.bat   &&  run.bat       # Windows
-```
-Or with Maven: `mvn compile exec:java -Dexec.mainClass=com.rosehr.Main` (pom.xml provided).
-IDE (NetBeans / Eclipse / IntelliJ): add `src/main/java` as source root, add the Connector/J jar to the classpath,
-make sure the `database/*.sql` files are on the classpath under `/sql/` (only needed for option A), run `com.rosehr.Main`.
-
----------------------------------------------------------------------------------------------------
-
-## 5. What is in the app
-| # | Page | DBMS operation |
-|---|---|---|
-| 1 | Dashboard — totals, month payroll, pending payroll, 6-month expenditure chart, department donut, recent additions / payroll | aggregate queries (`COUNT`, `SUM`, `GROUP BY`, `NOT EXISTS`) |
-| 2 | Employee Directory — search, department/status filters, column sorting, page size, View/Edit/Delete | READ (`LIKE`, `ORDER BY` whitelist, `LIMIT/OFFSET`) |
-| 3 | Add Employee | CREATE (validated, unique ID + email) |
-| 4 | Employee Profile — compensation summary, last 6 payrolls | READ details (joins) |
-| 5 | Edit Employee (pre-filled) | UPDATE |
-| 6 | Process Payroll — live breakdown, duplicate-period guard, confirmation | CREATE in a **transaction** (payroll + deduction lines) |
-| 7 | Payroll History — month/year/employee/status filters, Mark Paid | READ via view `v_payroll_details`, UPDATE (payment status) |
-| 8 | Payslip — from the saved record; Print; PDF export | READ (1 payroll + its deduction lines) |
-| 9 | Delete confirmation | DELETE if no payroll, otherwise safe deactivation |
-| 10 | Departments & Settings — department CRUD, payroll rules, org name / currency / accent | CRUD + `app_settings` |
-
-### Schema (3NF)
-```
-departments 1───* employees 1───* payroll 1───* payroll_deductions        app_settings (key/value)
-```
-* `employees.emp_id` PK, `UNIQUE(email)`, FK → departments `ON DELETE RESTRICT`.
-* `payroll`: `UNIQUE(emp_id, pay_year, pay_month)` blocks duplicate periods; FK → employees `ON DELETE RESTRICT`
-  (payroll history can never be orphaned); `CHECK gross = basic + allowances + other_earnings` and
-  `CHECK net = gross - total_deductions`; all money columns are `DECIMAL(12,2)`.
-* **History is a snapshot:** each payroll row stores its own basic/allowances/other/gross/deductions/net and
-  its own deduction lines, so editing an employee's current salary never changes past payslips.
-* `payroll_deductions` is `ON DELETE CASCADE` (lines belong to their payroll record).
-* Indexes on department, status, name, pay period and payment status; view `v_payroll_details` joins payroll ⨝ employees ⨝ departments.
-* Every statement is a `PreparedStatement`; sort columns come from a whitelist; multi-step writes use
-  `setAutoCommit(false)` / `commit` / `rollback`.
-
-### Payroll rules (demo, editable in Settings)
-```
-Gross = Basic + Allowances + Other Earnings
-Net   = Gross − Total Deductions
-Deductions = PF (12% of basic) + Professional Tax (flat 200) + Demo Income Tax (5% of gross if gross > 50,000) + extra fixed deductions
-```
-These are illustrative demo rules, **not** tax, legal or statutory compliance advice.
-
-### Delete behaviour
-* No payroll history → permanent delete (inside a transaction).
-* Has payroll history → deletion is refused; the dialog explains why and offers **Mark as Inactive** instead
-  (record + payslips are kept; Inactive employees are excluded from payroll runs).
-
----------------------------------------------------------------------------------------------------
-
-## 6. Demo sequence (≈5 minutes)
-1. **Dashboard** — point out DB-derived cards, chart, "Demo data loaded" chip; change the month selector.
-2. **Employees** — search "eng", filter *Engineering*, click the *Joined* header to sort, change rows to 25.
-3. **Add Employee** — submit empty (inline errors), then add a real employee → lands on the new **Profile**.
-4. **Edit Employee** — change designation/salary → Save → profile and directory show it.
-5. **Process Payroll** — pick the new employee, watch the breakdown update, change *Other deductions*, Confirm → payslip opens.
-6. Try processing **the same month again** → warning banner, button disabled (UNIQUE key also protects the DB).
-7. **Payslip** — Export PDF, Print preview. Back to **Payroll History** — filter by employee, *Mark Paid* a pending row.
-8. **Edit that employee's salary**, reopen the old payslip → unchanged (snapshot design).
-9. **Delete** an employee with payroll → restriction dialog → *Mark as Inactive*; delete one without payroll (e.g. demo employee RH-1016) → permitted.
-10. **Settings** — change PF % → run a new payroll; add/rename a department. Close and reopen the app → everything persisted.
-
-## 7. Screenshot checklist (screenshots/ folder has a reference set in `docs/screenshots/`)
-- [ ] Dashboard (cards, chart, donut, recent lists)  - [ ] Employee directory (filters + sort arrow)
-- [ ] Add Employee (empty form with validation errors)  - [ ] Add Employee (filled) + success toast
-- [ ] Employee profile  - [ ] Edit Employee (pre-filled)  - [ ] Updated directory row
-- [ ] Process Payroll (breakdown)  - [ ] Confirm dialog  - [ ] Duplicate-period warning
-- [ ] Payroll history (filtered)  - [ ] Payslip  - [ ] Exported PDF
-- [ ] Delete restricted dialog  - [ ] Delete confirmation (employee without payroll)
-- [ ] Departments & Settings  - [ ] MySQL: `SELECT * FROM payroll` and `SHOW CREATE TABLE payroll` (constraints)
-- [ ] ER diagram / relational schema (from your DBMS submission)
-
-## 8. Project layout
-```
-database/            schema.sql, sample_data.sql
-src/main/java/com/rosehr/
-  Main.java          entry point + first-run setup
-  config/            AppConfig (db.properties / env)
-  db/                Database (connections, friendly SQL errors), SchemaInitializer
-  model/             Employee, Department, Payroll, DeductionItem, DashboardStats
-  dao/               Employee/Department/Payroll/Stats/Settings DAOs (all SQL lives here)
-  service/           PayrollCalculator, PayrollRules, PayrollService, Validators, Fmt, PayslipPdf
-  ui/                MainFrame + 9 pages + widgets (cards, buttons, charts, dialogs, toasts)
-  tools/             SmokeTest (console workflow test), ScreenshotTool (dev helper)
+python train_ensemble.py
 ```
 
-## 9. Testing
-`com.rosehr.tools.SmokeTest` runs the database workflow without the GUI (add → edit → duplicate email → payroll maths →
-duplicate payroll → history snapshot → delete restriction → deactivate → stats). It writes test rows (RH-9999) — use a
-demo database.
-`java -cp "build/classes:lib/*" com.rosehr.tools.SmokeTest`
+This rewrites `models/`, `figures/` and `models/ensemble_comparison.csv`.
 
-## 10. Known limits
-* Dates are typed as `YYYY-MM-DD` (no calendar popup).
-* Accent colour changes apply on the next launch.
-* Printing uses the Java print dialog; the PDF uses standard fonts, so the rupee sign prints as "Rs.".
-* No login screen — the "HR Admin" avatar is decorative.
+## Test detection on a URL list
+
+```bash
+python test_feed.py openphish.txt phish    # prints the detection rate
+python test_feed.py legit.txt legit        # prints the false-alarm rate
+```
+
+## Limitations
+
+- Models use URL-structure features only, with no page content, WHOIS or live reputation lookups, so newly crafted phishing links can slip through (phishing recall is about 80% on the grouped test set).
+- Trusted-domain handling is a hand-maintained list.
+- This is a student prototype, not a production security tool.
+
+## Dataset and references
+
+- A. Prasad and S. Chandra (2024), *PhiUSIIL Phishing URL Dataset*, UCI Machine Learning Repository.
+- Live phishing URLs for testing from the public [OpenPhish](https://openphish.com/) feed.
+
+## Authors
+
+Team members: _add names and GitHub handles here_
+
+Guide: Prof. Vandana Salve
