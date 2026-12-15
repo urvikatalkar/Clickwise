@@ -87,7 +87,8 @@ python test_feed.py legit.txt legit        # prints the false-alarm rate
 - Live phishing URLs for testing from the public [OpenPhish](https://openphish.com/) feed.
 
 ## Authors
-
-Team members: _add names and GitHub handles here_
-
+Team members: Urvi Katalkar    //github handles if we wish to add, for now on hold 
+              Bhumika Bane
+              Sara Khatri
+              Krisha Hingu 
 Guide: Prof. Vandana Salve
