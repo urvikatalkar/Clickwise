@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Check a link{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1 data-i18n="scan_title">Paste a link or a message</h1>
+  <p class="lead" data-i18n="scan_sub">No need to open the site. Just paste it here.</p>
+</section>
+<section class="card scanbox">
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab on" id="tabLink" data-i18n="tab_link">One link</button>
+    <button type="button" class="tab" id="tabMsg" data-i18n="tab_msg">Whole message</button>
+  </div>
+  <div id="paneLink" class="row">
+    <input type="text" id="urlInput" data-i18n-ph="ph_link" placeholder="Paste a link, e.g. sbi-kyc-update.xyz/login" autocomplete="off" autofocus>
+    <button class="btn" id="goLink" type="button" data-i18n="btn_go">Check</button>
+  </div>
+  <div id="paneMsg" hidden>
+    <textarea id="msgInput" rows="5" data-i18n-ph="ph_msg" placeholder="Paste the whole SMS / WhatsApp message here"></textarea>
+    <button class="btn" id="goMsg" type="button" data-i18n="btn_go">Check</button>
+  </div>
+  <div id="error" class="error" role="alert"></div>
+  <div id="scanStatus" class="status" hidden><span class="spinner"></span><span data-i18n="checking">Checking…</span></div>
+  <p class="warn-line">⚠ <span data-i18n="sample_warn">Sample scam links, for testing only. Do not open them.</span></p>
+  <div class="samples">
+    <button type="button" data-url="sbi-kyc-update.xyz/login">sbi-kyc-update.xyz/login</button>
+    <button type="button" data-url="paypa1.com/signin">paypa1.com/signin</button>
+    <button type="button" data-url="hdfcbank.com.verify-account.top">hdfcbank.com.verify-account.top</button>
+    <button type="button" data-url="192.168.4.12/bank/login">192.168.4.12/bank/login</button>
+    <button type="button" data-url="you-won-lucky-draw-2026.click">you-won-lucky-draw-2026.click</button>
+    <button type="button" data-msg="Dear customer, your SBI account will be blocked today. Update KYC now: http://sbi-kyc-update.xyz/login">Whole message #1</button>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My history{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1 data-i18n="hist_h">My history</h1>
+  <p class="lead" data-i18n="hist_sub"></p>
+</section>
+<section class="card">
+  <div class="histbar">
+    <b id="histState"></b>
+    <div><button class="btn ghost sm" type="button" id="histToggle"></button> <button class="btn danger sm" type="button" id="histClear" data-i18n="hist_delete_all">Delete all</button></div>
+  </div>
+  <div class="tablewrap"><table id="histTable"></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<section id="empty" class="hero compact" hidden>
+  <h1 data-i18n="empty_h">No check yet.</h1>
+  <p class="lead" data-i18n="empty_p">Check a link first to see its result.</p>
+  <a class="btn" href="/scanner" data-i18n="btn_check">Check a link</a>
+</section>
+
+<section id="report" hidden>
+  <div class="verdict card" id="verdictCard">
+    <div class="light" aria-hidden="true"><i id="lR"></i><i id="lA"></i><i id="lG"></i></div>
+    <div class="vinfo">
+      <span class="tag" id="vTag"></span>
+      <h1 id="vHead"></h1>
+      <p id="vSub" class="vsub"></p>
+      <div class="urlbox"><b id="vDomain"></b><span id="vUrl"></span></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn danger" href="https://cybercrime.gov.in" target="_blank" rel="noopener" data-i18n="btn_report">Report on cybercrime.gov.in</a>
+    <a class="btn outline-red" href="tel:1930" data-i18n="btn_call">Call 1930</a>
+    <button class="btn ghost" type="button" id="shareBtn" data-i18n="btn_share">Share this warning</button>
+    <button class="btn ghost" type="button" id="askThis" data-i18n="btn_ask">Ask the helper about this</button>
+    <a class="btn ghost" href="/scanner" data-i18n="btn_again">Check another link</a>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3 data-i18n="why">Why we say this</h3><ul id="signals" class="signals"></ul></div>
+    <div class="card"><h3 data-i18n="trick">Likely trick</h3><div id="trickName" class="trick"></div><p id="trickDetail"></p></div>
+  </div>
+
+  <div class="card"><details>
+    <summary data-i18n="tech">For technical users</summary>
+    <p class="muted"><b data-i18n="tech_score">Risk score</b>: <span id="techScore"></span></p>
+    <h4 data-i18n="tech_models">Model votes</h4><div id="models" class="grid3"></div>
+    <h4 data-i18n="tech_feat">URL features</h4><table id="featureTable"></table>
+  </details></div>
+</section>
+{% endblock %}

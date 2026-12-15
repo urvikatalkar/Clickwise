@@ -1,0 +1,5 @@
+Model,Accuracy,F1,Phishing_precision,Phishing_recall
+random_forest,0.882,0.8874,0.958,0.8069
+naive_bayes,0.8719,0.8817,0.9858,0.7629
+svm,0.8867,0.8936,0.9823,0.7949
+ensemble_weighted,0.8894,0.8961,0.9841,0.7988

@@ -1,0 +1,21 @@
+﻿# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# App runtime data (recreated automatically by app.py)
+*.db
+
+# Large dataset: download from UCI, see README
+data/PhiUSIIL_Phishing_URL_Dataset.csv
+
+# Local test output (PowerShell writes it as UTF-16)
+phish_result.txt

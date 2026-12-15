@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><path id="s" d="M100 22C88 34 62 40 34 40V92C34 132 62 160 100 180C138 160 166 132 166 92V40C138 40 112 34 100 22Z"/></defs>
+<use href="#s" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+<use href="#s" fill="#12263f" transform="translate(100 100) scale(.88) translate(-100 -100)"/>
+<use href="#s" fill="#4f9db4" transform="translate(100 100) scale(.8) translate(-100 -100)"/>
+<path d="M112 116l32 32" stroke="#12263f" stroke-width="26" stroke-linecap="round"/>
+<circle cx="90" cy="94" r="38" fill="#12263f" opacity=".35" transform="translate(6 8)"/>
+<path d="M114 118l30 30" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+<path d="M105 112l12 12" stroke="#12263f" stroke-width="9" stroke-linecap="round"/>
+<circle cx="88" cy="90" r="34" fill="#12263f"/><circle cx="88" cy="90" r="29" fill="#fff"/><circle cx="88" cy="90" r="21" fill="#12263f"/>
+<path d="M74 84a15 15 0 0 1 11-11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+<g fill="#fff"><rect x="8" y="66" width="11" height="11" rx="4"/><rect x="8" y="98" width="11" height="11" rx="4"/><rect x="181" y="66" width="11" height="11" rx="4"/><rect x="181" y="98" width="11" height="11" rx="4"/></g></svg>

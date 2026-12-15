@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <img class="hero-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="" width="64" height="64">
+  <h1 data-i18n="home_title">Think before you click.</h1>
+  <p class="lead" data-i18n="home_lead">Paste a suspicious link or a whole message. ClickWise checks it in seconds, without opening the website.</p>
+  <div class="cta">
+    <a class="btn" href="/scanner" data-i18n="btn_check">Check a link</a>
+    <button class="btn ghost" type="button" id="askHelper" data-i18n="btn_helper">Ask the helper</button>
+  </div>
+</section>
+
+<section class="grid4">
+  <div class="card"><h3 data-i18n="f1_t">Checks without opening</h3><p data-i18n="f1_d"></p></div>
+  <div class="card"><h3 data-i18n="f2_t">Spots fake bank and brand links</h3><p data-i18n="f2_d"></p></div>
+  <div class="card"><h3 data-i18n="f3_t">Tells you what to do next</h3><p data-i18n="f3_d"></p></div>
+  <div class="card"><h3 data-i18n="f4_t">Helper in your language</h3><p data-i18n="f4_d"></p></div>
+</section>
+
+<div class="note good" data-i18n="note"></div>
+
+<section class="sotw card" id="sotw"></section>
+
+<h2 class="center" data-i18n="watch_h">Scams to watch for</h2>
+<section class="grid3" id="scamGrid"></section>
+
+<div class="note good" data-i18n="home_priv"></div>
+{% endblock %}
