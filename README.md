@@ -3,7 +3,7 @@
 A Flask web app that scores a submitted URL as **SAFE / CAUTION / DANGER** (LOW / MEDIUM / HIGH risk) and explains the verdict: model votes, estimated attack type and the signals that triggered it. It analyses the URL text only and never opens the destination site.
 
 <!-- TODO: add a screenshot at docs/screenshot.png (or change this path) -->
-![ClickWise result page]
+[ClickWise result page]
 <img width="961" height="513" alt="Screenshot 2026-12-05 200501" src="https://github.com/user-attachments/assets/d89ba29b-c258-433d-ada3-12a1850faf23" />
 
 
