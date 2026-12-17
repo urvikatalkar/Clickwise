@@ -3,7 +3,9 @@
 A Flask web app that scores a submitted URL as **SAFE / CAUTION / DANGER** (LOW / MEDIUM / HIGH risk) and explains the verdict: model votes, estimated attack type and the signals that triggered it. It analyses the URL text only and never opens the destination site.
 
 <!-- TODO: add a screenshot at docs/screenshot.png (or change this path) -->
-![ClickWise result page](docs/screenshot.png)
+![ClickWise result page]
+<img width="961" height="513" alt="Screenshot 2026-12-05 200501" src="https://github.com/user-attachments/assets/d89ba29b-c258-433d-ada3-12a1850faf23" />
+
 
 **Stack:** Python · Flask · scikit-learn · SQLite · HTML/CSS/JavaScript
 
@@ -37,7 +39,7 @@ People often receive links with no easy way to judge whether they are safe. Phis
 
 ## Dataset
 
-[PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/): 235,795 records (about 57% legitimate, 43% phishing). Only the URL and label columns are used. After removing duplicate URLs, a balanced sample of 20,000 URLs (10,000 per class) is split **by domain**, so no domain appears in both training and test data. A hand-picked list of legitimate URLs is added to training only. Held-out test set: 4,050 URLs.
+[PhiUSIIL Phishing URL Dataset]: 235,795 records (about 57% legitimate, 43% phishing). Only the URL and label columns are used. After removing duplicate URLs, a balanced sample of 20,000 URLs (10,000 per class) is split **by domain**, so no domain appears in both training and test data. A hand-picked list of legitimate URLs is added to training only. Held-out test set: 4,050 URLs.
 
 ## Results
 
